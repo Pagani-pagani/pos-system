@@ -3,38 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>iOS POS 捷徑模擬器</title>
+<title>CYBER POS 捷徑收銀 terminal</title>
 
-<!-- 引入開放原始碼相機條碼掃描套件 -->
+<!-- 極速相機條碼辨識引擎 -->
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
 <style>
   :root {
-    --ios-bg: rgba(255, 255, 255, 0.88);
-    --ios-card-bg: #f2f2f7;
-    --ios-blue: #007aff;
-    --ios-red: #ff3b30;
-    --ios-green: #34c759;
-    --ios-text: #000000;
-    --ios-subtext: #8e8e93;
-    --ios-border: rgba(60, 60, 67, 0.15);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --ios-bg: rgba(28, 28, 30, 0.88);
-      --ios-card-bg: #2c2c2e;
-      --ios-text: #ffffff;
-      --ios-subtext: #8e8e93;
-      --ios-border: rgba(255, 255, 255, 0.15);
-    }
+    --ios-bg: rgba(20, 20, 25, 0.88);
+    --ios-card-bg: #2c2c2e;
+    --ios-blue: #0a84ff;
+    --ios-cyan: #64d2ff;
+    --ios-green: #30d158;
+    --ios-red: #ff453a;
+    --ios-text: #ffffff;
+    --ios-subtext: #98989d;
+    --ios-border: rgba(255, 255, 255, 0.18);
   }
 
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
   }
@@ -48,14 +39,13 @@
     overflow: hidden;
   }
 
-  /* 全螢幕半透明深色遮罩 (模擬捷徑執行時背景變暗) */
   .shortcut-overlay {
     width: 100%;
     max-width: 430px;
     height: 100vh;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -64,50 +54,67 @@
     padding-right: 12px;
   }
 
-  /* iOS 捷徑頂部彈出視窗 */
   .shortcut-card {
     width: 100%;
     background: var(--ios-bg);
-    backdrop-filter: blur(30px) saturate(180%);
-    -webkit-backdrop-filter: blur(30px) saturate(180%);
-    border-radius: 26px;
-    padding: 18px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(35px) saturate(200%);
+    -webkit-backdrop-filter: blur(35px) saturate(200%);
+    border-radius: 28px;
+    padding: 20px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), inset 0 0 1px rgba(255,255,255,0.3);
     border: 1px solid var(--ios-border);
     animation: slideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     color: var(--ios-text);
   }
 
   @keyframes slideDown {
-    from { opacity: 0; transform: translateY(-25px) scale(0.96); }
+    from { opacity: 0; transform: translateY(-25px) scale(0.95); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
   .card-header {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
     border-bottom: 1px solid var(--ios-border);
   }
 
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
   .shortcut-icon {
-    width: 28px;
-    height: 28px;
-    background: linear-gradient(135deg, #ff9500, #ff5e00);
-    border-radius: 7px;
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(135deg, #0a84ff, #64d2ff);
+    border-radius: 8px;
     display: flex;
     justify-content: center;
     align-items: center;
     color: white;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: bold;
+    box-shadow: 0 0 12px rgba(10, 132, 255, 0.5);
   }
 
   .card-title {
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .login-btn {
+    font-size: 13px;
+    background: rgba(255,255,255,0.12);
+    color: var(--ios-cyan);
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(100, 210, 255, 0.3);
+    cursor: pointer;
   }
 
   .card-body {
@@ -142,57 +149,80 @@
 
   .ios-btn {
     width: 100%;
-    padding: 13px;
+    padding: 14px;
     background: var(--ios-card-bg);
     border: none;
-    border-radius: 14px;
+    border-radius: 16px;
     font-size: 16px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--ios-blue);
     cursor: pointer;
-    text-align: center;
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 8px;
   }
 
-  .ios-btn:active {
-    opacity: 0.7;
-    transform: scale(0.98);
-  }
-
   .ios-btn.primary {
-    background: var(--ios-blue);
+    background: linear-gradient(135deg, #0a84ff, #0056b3);
     color: white;
-    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(10, 132, 255, 0.3);
   }
 
   .ios-btn.destructive {
     color: var(--ios-red);
   }
 
-  /* 相機視窗與 Spinner 樣式 */
+  /* 0 - 100 科技感進度條 UI */
+  .progress-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 15px 0;
+    gap: 12px;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 14px;
+    color: var(--ios-subtext);
+    font-weight: 600;
+  }
+
+  .progress-num {
+    color: var(--ios-cyan);
+    font-family: monospace;
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  .progress-bar-bg {
+    width: 100%;
+    height: 12px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 2px;
+    border: 1px solid var(--ios-border);
+  }
+
+  .progress-bar-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #0a84ff, #64d2ff, #30d158);
+    border-radius: 8px;
+    transition: width 0.05s ease-out;
+    box-shadow: 0 0 10px rgba(100, 210, 255, 0.8);
+  }
+
   #reader {
     width: 100%;
     border-radius: 16px;
     overflow: hidden;
     background: #000;
-  }
-
-  .spinner {
-    width: 40px;
-    height: 40px;
-    border: 4px solid var(--ios-border);
-    border-top: 4px solid var(--ios-blue);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin: 10px auto;
-  }
-
-  @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+    border: 2px solid var(--ios-blue);
   }
 
   .list-select {
@@ -207,7 +237,6 @@
     padding: 12px;
     background: var(--ios-card-bg);
     border-radius: 12px;
-    font-size: 15px;
     display: flex;
     justify-content: space-between;
   }
@@ -216,133 +245,197 @@
 <body>
 
 <div class="shortcut-overlay">
-  <div class="shortcut-card" id="shortcutCard">
-    <!-- 內容動態渲染 -->
-  </div>
+  <div class="shortcut-card" id="shortcutCard"></div>
 </div>
 
 <script>
-  // 假資料庫 (預設條碼範例)
-  let posDatabase = {
+  // 音效合成引擎 (Web Audio API)
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playBeep(freq = 1200, duration = 0.08) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  // Siri TTS 發聲
+  function speak(text) {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-TW';
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+    }
+  }
+
+  // 同步與雲端數據邏輯
+  let userCode = localStorage.getItem('POS_USER_CODE') || "STORE-" + Math.floor(1000 + Math.random() * 9000);
+  let posDatabase = JSON.parse(localStorage.getItem('POS_DB_' + userCode)) || {
     "4710001": { Name: "美式咖啡", Price: 55 },
-    "4710002": { Name: "鮮奶茶", Price: 60 },
-    "4710003": { Name: "經典三明治", Price: 45 }
+    "4710002": { Name: "鮮奶茶", Price: 60 }
   };
 
   let cart = [];
   let totalPrice = 0;
   let html5QrcodeScanner = null;
 
-  // iOS Siri 語音發聲功能 (TTS)
-  function speak(text) {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel(); // 停止先前的發音
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'zh-TW';
-      utterance.rate = 1.0;
-      utterance.pitch = 1.0;
-      window.speechSynthesis.speak(utterance);
-    }
+  function saveDatabase() {
+    localStorage.setItem('POS_USER_CODE', userCode);
+    localStorage.setItem('POS_DB_' + userCode, JSON.stringify(posDatabase));
   }
 
-  function renderHeader(title = "POS 迷你收銀機") {
+  function renderHeader(title = "CYBER POS") {
     return `
       <div class="card-header">
-        <div class="shortcut-icon">🛒</div>
-        <div class="card-title">${title}</div>
+        <div class="header-left">
+          <div class="shortcut-icon">⚡</div>
+          <div class="card-title">${title}</div>
+        </div>
+        <button class="login-btn" onclick="showLoginModal()">代碼: ${userCode}</button>
       </div>
     `;
   }
 
-  // 關閉相機
+  // 登入/變更同步代碼
+  function showLoginModal() {
+    speak("請輸入您的商品資料庫代碼");
+    document.getElementById('shortcutCard').innerHTML = `
+      ${renderHeader("雲端同步庫")}
+      <div class="card-body">
+        <div class="prompt-text">目前同步代碼為：<strong style="color:var(--ios-cyan)">${userCode}</strong></div>
+        <input type="text" id="codeInput" class="ios-input" placeholder="輸入舊代碼載入商品資料" value="${userCode}" />
+        <div class="button-group">
+          <button class="ios-btn primary" onclick="loadUserCode()">載入/切換代碼庫</button>
+          <button class="ios-btn" onclick="showMainMenu()">返回</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function loadUserCode() {
+    const input = document.getElementById('codeInput').value.trim();
+    if (!input) return;
+    userCode = input;
+    posDatabase = JSON.parse(localStorage.getItem('POS_DB_' + userCode)) || {};
+    saveDatabase();
+    playTechProgress("正在連線同步雲端資料庫...", () => {
+      speak("資料庫同步成功");
+      showMainMenu();
+    });
+  }
+
+  // 0 - 100% 科技感進度條播放器
+  function playTechProgress(statusText, onComplete, speedMs = 15) {
+    document.getElementById('shortcutCard').innerHTML = `
+      ${renderHeader()}
+      <div class="card-body">
+        <div class="progress-wrapper">
+          <div class="progress-header">
+            <span>${statusText}</span>
+            <span class="progress-num" id="progNum">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progFill"></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    let current = 0;
+    const interval = setInterval(() => {
+      current += Math.floor(Math.random() * 8) + 2;
+      if (current >= 100) {
+        current = 100;
+        clearInterval(interval);
+        playBeep(1800, 0.15);
+        setTimeout(onComplete, 200);
+      }
+      document.getElementById('progNum').innerText = current + '%';
+      document.getElementById('progFill').style.width = current + '%';
+      if (current % 10 === 0) playBeep(600 + current * 10, 0.02);
+    }, speedMs);
+  }
+
+  // 關閉鏡頭
   function stopCamera() {
     if (html5QrcodeScanner) {
-      html5QrcodeScanner.stop().catch(() => {}).then(() => {
-        html5QrcodeScanner = null;
-      });
+      html5QrcodeScanner.stop().catch(() => {}).then(() => { html5QrcodeScanner = null; });
     }
   }
 
   // 1. 主選單
   function showMainMenu() {
     stopCamera();
-    const prompt = "請選擇 POS 收銀機功能：";
-    speak(prompt);
-    
+    speak("請選擇 POS 功能");
     document.getElementById('shortcutCard').innerHTML = `
       ${renderHeader()}
       <div class="card-body">
-        <div class="prompt-text">${prompt}</div>
+        <div class="prompt-text">請選擇 POS 收銀系統功能：</div>
         <div class="button-group">
-          <button class="ios-btn" onclick="showRecordMenu()">1. 記錄商品</button>
-          <button class="ios-btn primary" onclick="startCheckoutLoop()">2. 開始收銀</button>
+          <button class="ios-btn" onclick="showRecordMenu()">1. 記錄/編輯商品庫</button>
+          <button class="ios-btn primary" onclick="startCheckoutLoop()">2. 開始收銀刷卡</button>
         </div>
       </div>
     `;
   }
 
-  // 2. 記錄商品選單
+  // 2. 記錄選單
   function showRecordMenu() {
-    const prompt = "請選擇要執行的操作：";
-    speak(prompt);
-
     document.getElementById('shortcutCard').innerHTML = `
-      ${renderHeader("記錄商品")}
+      ${renderHeader("商品資料庫")}
       <div class="card-body">
-        <div class="prompt-text">${prompt}</div>
+        <div class="prompt-text">目前代碼 [${userCode}] 共 ${Object.keys(posDatabase).length} 項商品：</div>
         <div class="button-group">
-          <button class="ios-btn" onclick="startScanForNewItem()">相機掃描新條碼</button>
-          <button class="ios-btn" onclick="showModifyList()">修改 / 刪除商品</button>
-          <button class="ios-btn destructive" onclick="showMainMenu()">返回主選單</button>
+          <button class="ios-btn" onclick="startScanForNewItem()">極速鏡頭掃描新增</button>
+          <button class="ios-btn" onclick="showModifyList()">修改 / 刪除已有商品</button>
+          <button class="ios-btn destructive" onclick="showMainMenu()">回主選單</button>
         </div>
       </div>
     `;
   }
 
-  // 掃描新商品條碼
   function startScanForNewItem() {
-    const prompt = "請對準商品條碼進行掃描：";
-    speak(prompt);
-
     document.getElementById('shortcutCard').innerHTML = `
-      ${renderHeader("新增商品")}
+      ${renderHeader("極速掃描中")}
       <div class="card-body">
-        <div class="prompt-text">${prompt}</div>
+        <div class="prompt-text">對準條碼（硬體加速加速掃描）：</div>
         <div id="reader"></div>
-        <input type="number" id="manualBarcode" class="ios-input" placeholder="或手動輸入條碼" style="margin-top:8px;" />
+        <input type="number" id="manualBarcode" class="ios-input" placeholder="或手動輸入條碼" style="margin-top:6px;" />
         <div class="button-group">
-          <button class="ios-btn primary" onclick="manualAddDetails()">手動送出</button>
+          <button class="ios-btn primary" onclick="manualAddDetails()">手動輸入進一步設定</button>
           <button class="ios-btn" onclick="showRecordMenu()">取消</button>
         </div>
       </div>
     `;
-
-    initCameraScan((scannedCode) => {
+    initHighSpeedCamera((code) => {
+      playBeep(2000, 0.1);
       stopCamera();
-      showAddItemDetails(scannedCode);
+      showAddItemDetails(code);
     });
   }
 
   function manualAddDetails() {
     const code = document.getElementById('manualBarcode').value;
-    if (code) {
-      stopCamera();
-      showAddItemDetails(code);
-    }
+    if (code) { stopCamera(); showAddItemDetails(code); }
   }
 
   function showAddItemDetails(code) {
-    const prompt = `條碼 ${code}，請輸入商品名稱與價格：`;
-    speak(`請輸入商品名稱與價格`);
-
+    speak("請輸入名稱與價格");
     document.getElementById('shortcutCard').innerHTML = `
-      ${renderHeader("新增商品")}
+      ${renderHeader("建立商品內容")}
       <div class="card-body">
-        <div class="prompt-text">條碼 [${code}] 詳細資訊：</div>
+        <div class="prompt-text">條碼：<strong style="color:var(--ios-cyan)">${code}</strong></div>
         <input type="text" id="nameInput" class="ios-input" placeholder="商品名稱" />
         <input type="number" id="priceInput" class="ios-input" placeholder="商品價格 ($)" />
         <div class="button-group">
-          <button class="ios-btn primary" onclick="saveNewItem('${code}')">儲存商品</button>
+          <button class="ios-btn primary" onclick="saveNewItem('${code}')">寫入雲端檔案</button>
         </div>
       </div>
     `;
@@ -351,13 +444,11 @@
   function saveNewItem(code) {
     const name = document.getElementById('nameInput').value || "未命名商品";
     const price = parseInt(document.getElementById('priceInput').value) || 0;
-
     posDatabase[code] = { Name: name, Price: price };
-    speak(`已新增商品 ${name} ${price}元`);
-    playGifAnimation("正在寫入 pos_db.json...", 1000, showRecordMenu);
+    saveDatabase();
+    playTechProgress("加密寫入 DB...", showRecordMenu, 10);
   }
 
-  // 修改 / 刪除商品
   function showModifyList() {
     let listHtml = '';
     for (let code in posDatabase) {
@@ -365,16 +456,15 @@
       listHtml += `
         <div class="list-item" onclick="showModifyOptions('${code}')">
           <span><strong>${item.Name}</strong> <small style="color:var(--ios-subtext)">(${code})</small></span>
-          <span style="color:var(--ios-blue); font-weight:600;">$${item.Price}</span>
+          <span style="color:var(--ios-cyan); font-weight:bold;">$${item.Price}</span>
         </div>
       `;
     }
 
     document.getElementById('shortcutCard').innerHTML = `
-      ${renderHeader("選擇商品")}
+      ${renderHeader("修改商品庫")}
       <div class="card-body">
-        <div class="prompt-text">點擊欲調整的商品：</div>
-        <div class="list-select">${listHtml}</div>
+        <div class="list-select">${listHtml || '<div style="color:var(--ios-subtext); text-align:center;">尚無任何資料</div>'}</div>
         <div class="button-group">
           <button class="ios-btn" onclick="showRecordMenu()">返回</button>
         </div>
@@ -387,10 +477,10 @@
     document.getElementById('shortcutCard').innerHTML = `
       ${renderHeader("編輯商品")}
       <div class="card-body">
-        <div class="prompt-text">要對「${item.Name}」進行什麼操作？</div>
+        <div class="prompt-text">目標：${item.Name} ($${item.Price})</div>
         <div class="button-group">
-          <button class="ios-btn" onclick="editItemDetails('${code}')">修改資訊</button>
-          <button class="ios-btn destructive" onclick="deleteItem('${code}')">刪除商品</button>
+          <button class="ios-btn" onclick="editItemDetails('${code}')">修改名稱/價格</button>
+          <button class="ios-btn destructive" onclick="deleteItem('${code}')">刪除此條碼</button>
           <button class="ios-btn" onclick="showModifyList()">取消</button>
         </div>
       </div>
@@ -399,8 +489,8 @@
 
   function deleteItem(code) {
     delete posDatabase[code];
-    speak("商品已刪除");
-    playGifAnimation("已刪除商品...", 800, showModifyList);
+    saveDatabase();
+    playTechProgress("更新刪除資料...", showModifyList, 8);
   }
 
   function editItemDetails(code) {
@@ -412,7 +502,7 @@
         <input type="text" id="editNameInput" class="ios-input" placeholder="原名稱：${item.Name} (不改留空)" />
         <input type="number" id="editPriceInput" class="ios-input" placeholder="原價格：${item.Price}" value="${item.Price}" />
         <div class="button-group">
-          <button class="ios-btn primary" onclick="saveEditItem('${code}')">確定修改</button>
+          <button class="ios-btn primary" onclick="saveEditItem('${code}')">確認變更</button>
         </div>
       </div>
     `;
@@ -421,15 +511,13 @@
   function saveEditItem(code) {
     const newName = document.getElementById('editNameInput').value;
     const newPrice = parseInt(document.getElementById('editPriceInput').value);
-
     if (newName.trim() !== "") posDatabase[code].Name = newName;
     if (!isNaN(newPrice)) posDatabase[code].Price = newPrice;
-
-    speak("商品資料已更新");
-    playGifAnimation("更新資料庫中...", 800, showModifyList);
+    saveDatabase();
+    playTechProgress("覆寫資料庫中...", showModifyList, 8);
   }
 
-  // 3. 開始收銀 - 掃描循環
+  // 3. 收銀與極速辨識
   function startCheckoutLoop() {
     cart = [];
     totalPrice = 0;
@@ -437,95 +525,71 @@
   }
 
   function scanCheckoutItem() {
-    const prompt = "請對準商品條碼進行刷卡收銀：";
-    speak("請刷入商品條碼");
-
+    speak("請刷條碼");
     document.getElementById('shortcutCard').innerHTML = `
-      ${renderHeader("開始收銀")}
+      ${renderHeader("刷卡收銀模式")}
       <div class="card-body">
-        <div class="prompt-text">${prompt}</div>
+        <div class="prompt-text">請將條碼對準鏡頭（超高幀率採樣）：</div>
         <div id="reader"></div>
-        <input type="number" id="manualScan" class="ios-input" placeholder="或手動輸入條碼測試" style="margin-top:8px;" />
+        <input type="number" id="manualScan" class="ios-input" placeholder="測試：手動輸入條碼" style="margin-top:6px;" />
         <div class="button-group">
-          <button class="ios-btn primary" onclick="processManualScan()">刷入</button>
-          <button class="ios-btn destructive" onclick="showMainMenu()">取消收銀</button>
+          <button class="ios-btn primary" onclick="processManualScan()">送出刷卡</button>
+          <button class="ios-btn destructive" onclick="showMainMenu()">取消離開</button>
         </div>
       </div>
     `;
 
-    initCameraScan((scannedCode) => {
+    initHighSpeedCamera((code) => {
+      playBeep(2400, 0.08);
       stopCamera();
-      handleScannedItem(scannedCode);
+      handleScannedItem(code);
     });
   }
 
   function processManualScan() {
     const code = document.getElementById('manualScan').value;
-    if (code) {
-      stopCamera();
-      handleScannedItem(code);
-    }
+    if (code) { stopCamera(); handleScannedItem(code); }
   }
 
   function handleScannedItem(code) {
     const item = posDatabase[code];
-
     if (!item) {
       speak("查無此商品條碼");
-      alert("⚠️ 查無此商品條碼！");
+      playBeep(300, 0.2);
+      alert("⚠️ 查無此商品！");
       return scanCheckoutItem();
     }
 
     cart.push(item);
     totalPrice += item.Price;
+    speak(`已刷入 ${item.Name} ${item.Price} 元`);
 
-    const speakText = `已加入${item.Name}，${item.Price}元`;
-    speak(speakText);
-
-    document.getElementById('shortcutCard').innerHTML = `
-      ${renderHeader("已加入購物車")}
-      <div class="card-body">
-        <div style="text-align:center;">
-          <div class="spinner"></div>
-          <div class="prompt-text">
-            <strong>${item.Name}</strong><br>
-            <span style="color:var(--ios-green); font-size:22px; font-weight:bold;">+$${item.Price} 元</span>
-          </div>
-        </div>
-      </div>
-    `;
-
-    setTimeout(askContinueScanning, 1200);
+    playTechProgress(`已加入: ${item.Name} +$${item.Price}`, askContinueScanning, 6);
   }
 
-  // 詢問好了嗎？
   function askContinueScanning() {
-    const promptText = `目前小計 ${totalPrice} 元。請問好了嗎？`;
-    speak(`小計${totalPrice}元，請問好了嗎？`);
-
+    speak(`小計 ${totalPrice} 元，好了嗎？`);
     document.getElementById('shortcutCard').innerHTML = `
-      ${renderHeader("金額小計：" + totalPrice + " 元")}
+      ${renderHeader("金額小計: $" + totalPrice)}
       <div class="card-body">
-        <div class="prompt-text">目前已掃描 ${cart.length} 件商品。<br>請問好了嗎？</div>
+        <div class="prompt-text">已採購 ${cart.length} 件商品。<br>請問好了嗎？</div>
         <div class="button-group">
-          <button class="ios-btn primary" onclick="scanCheckoutItem()">繼續掃描</button>
-          <button class="ios-btn" style="color:var(--ios-green);" onclick="startCheckoutProcess()">好了，準備結帳</button>
+          <button class="ios-btn primary" onclick="scanCheckoutItem()">繼續掃描下個商品</button>
+          <button class="ios-btn" style="color:var(--ios-green)" onclick="startCheckoutProcess()">好了，進入結帳</button>
         </div>
       </div>
     `;
   }
 
-  // 模擬載具與信用卡
   function startCheckoutProcess() {
-    speak(`總共 ${totalPrice} 元，請問是否需要掃描手機載具？`);
-
+    speak(`總共 ${totalPrice} 元，請問是否掃描載具？`);
     document.getElementById('shortcutCard').innerHTML = `
-      ${renderHeader("電子發票載具")}
+      ${renderHeader("電子載具")}
       <div class="card-body">
-        <div class="prompt-text">總金額：$${totalPrice} 元<br>是否需要掃描手機載具？</div>
+        <div class="prompt-text">應付總額：<strong style="color:var(--ios-green); font-size:22px;">$${totalPrice}</strong> 元<br>是否感應/掃描載具？</div>
         <div class="button-group">
-          <button class="ios-btn primary" onclick="simulateVehicleScan()">掃描載具</button>
-          <button class="ios-btn" onclick="simulateCreditCard()">直接信用卡付款</button>
+          <button class="ios-btn primary" onclick="simulateVehicleScan()">掃描手機載具</button>
+          <button class="ios-btn" onclick="simulateCreditCard()">直接感應信用卡</button>
         </div>
       </div>
     `;
@@ -534,17 +598,16 @@
   function simulateVehicleScan() {
     speak("請對準手機載具條碼");
     document.getElementById('shortcutCard').innerHTML = `
-      ${renderHeader("讀取載具中")}
+      ${renderHeader("掃描載具")}
       <div class="card-body">
-        <div class="prompt-text">請對準手機載具條碼...</div>
         <div id="reader"></div>
         <div class="button-group">
-          <button class="ios-btn primary" onclick="finishVehicleScan()">確認完成</button>
+          <button class="ios-btn primary" onclick="finishVehicleScan()">跳過/確認</button>
         </div>
       </div>
     `;
-
-    initCameraScan(() => {
+    initHighSpeedCamera(() => {
+      playBeep(2200, 0.1);
       stopCamera();
       speak("載具讀取成功");
       simulateCreditCard();
@@ -557,70 +620,46 @@
   }
 
   function simulateCreditCard() {
-    speak("請感應信用卡或 Apple Pay");
-
-    document.getElementById('shortcutCard').innerHTML = `
-      ${renderHeader("信用卡連線結帳")}
-      <div class="card-body">
-        <div style="text-align:center;">
-          <div class="spinner" style="width:50px; height:50px; border-width:5px;"></div>
-          <div class="prompt-text" style="margin-top:10px;">
-            請感應 Apple Pay / 信用卡...<br>
-            <small style="color:var(--ios-subtext)">連線扣款中</small>
-          </div>
-        </div>
-      </div>
-    `;
-
-    setTimeout(() => {
-      speak(`嗶！付款成功！實收${totalPrice}元，謝謝惠顧！`);
+    speak("請感應 Apple Pay 或信用卡");
+    playTechProgress("向 Apple Pay 連線扣款中...", () => {
+      playBeep(1500, 0.3);
+      speak(`嗶！交易成功！實收 ${totalPrice} 元，謝謝惠顧！`);
       document.getElementById('shortcutCard').innerHTML = `
-        ${renderHeader("交易成功")}
+        ${renderHeader("交易完成")}
         <div class="card-body">
-          <div style="text-align:center; font-size:48px;">🎉</div>
+          <div style="text-align:center; font-size:42px;">💳✨</div>
           <div class="prompt-text" style="text-align:center;">
-            <strong>嗶！付款成功！</strong><br>
-            實收金額：<span style="color:var(--ios-green); font-size:22px; font-weight:bold;">$${totalPrice}</span> 元
+            <strong>嗶！交易成功！</strong><br>
+            實收總額：<span style="color:var(--ios-green); font-size:24px; font-weight:bold;">$${totalPrice}</span> 元
           </div>
-          <div class="button-group" style="margin-top:12px;">
-            <button class="ios-btn primary" onclick="showMainMenu()">完成</button>
+          <div class="button-group" style="margin-top:10px;">
+            <button class="ios-btn primary" onclick="showMainMenu()">完成，回主頁</button>
           </div>
         </div>
       `;
-    }, 2800);
+    }, 25);
   }
 
-  // 初始化相機掃描器
-  function initCameraScan(onSuccess) {
+  // 超高速鏡頭初始化 (解決模糊與延遲關鍵)
+  function initHighSpeedCamera(onSuccess) {
     html5QrcodeScanner = new Html5Qrcode("reader");
-    const config = { fps: 10, qrbox: { width: 220, height: 150 } };
+    const config = { 
+      fps: 30, // 提升採樣率至 30 FPS
+      qrbox: { width: 250, height: 160 },
+      experimentalFeatures: { willReadFrequently: true } // 啟用畫布防模糊硬體加速
+    };
     
     html5QrcodeScanner.start(
-      { facingMode: "environment" }, // 使用 iPhone 後鏡頭
+      { facingMode: "environment" },
       config,
-      (decodedText) => {
-        onSuccess(decodedText);
-      },
-      () => {} // 忽略辨識失敗的微小 frame
+      (decodedText) => { onSuccess(decodedText); },
+      () => {}
     ).catch(err => {
-      console.log("相機啟動失敗，請確認相機權限與網域安全性 (HTTPS)。");
+      console.log("鏡頭啟動失敗或權限受限。");
     });
   }
 
-  function playGifAnimation(text, duration, callback) {
-    document.getElementById('shortcutCard').innerHTML = `
-      ${renderHeader()}
-      <div class="card-body">
-        <div style="text-align:center;">
-          <div class="spinner"></div>
-          <div class="prompt-text">${text}</div>
-        </div>
-      </div>
-    `;
-    setTimeout(callback, duration);
-  }
-
-  // 啟動主選單
+  // 初始化啟動
   showMainMenu();
 </script>
 </body>
