@@ -640,22 +640,45 @@
     }, 25);
   }
 
-  // 超高速鏡頭初始化 (解決模糊與延遲關鍵)
+// ⚡ 超清晰 / 遠距離極速鏡頭初始化
   function initHighSpeedCamera(onSuccess) {
     html5QrcodeScanner = new Html5Qrcode("reader");
+    
+    // 強制請求 iPhone 相機使用 1080p (1920x1080) 高解析度與預設對焦模式
+    const cameraConstraints = {
+      facingMode: "environment",
+      width: { min: 1280, ideal: 1920, max: 2560 },
+      height: { min: 720, ideal: 1080, max: 1440 },
+      focusMode: "continuous" // 啟用連續自動對焦
+    };
+
     const config = { 
-      fps: 30, // 提升採樣率至 30 FPS
-      qrbox: { width: 250, height: 160 },
-      experimentalFeatures: { willReadFrequently: true } // 啟用畫布防模糊硬體加速
+      fps: 30, //維持 30 FPS 高幀率
+      qrbox: function(viewfinderWidth, viewfinderHeight) {
+        // 動態放大條碼掃描框，讓距離拉遠時依然能輕鬆框住條碼
+        let minEdgePercentage = 0.8; 
+        let minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
+        let qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
+        return {
+          width: qrboxSize,
+          height: Math.floor(qrboxSize * 0.6) // 適合長條形商品條碼的黃金比例
+        };
+      },
+      experimentalFeatures: { willReadFrequently: true } // 啟用畫布圖像快速讀取
     };
     
     html5QrcodeScanner.start(
-      { facingMode: "environment" },
+      cameraConstraints,
       config,
       (decodedText) => { onSuccess(decodedText); },
       () => {}
     ).catch(err => {
-      console.log("鏡頭啟動失敗或權限受限。");
+      // 萬一手機相機不支援高解析度請求，自動降級為標準相機啟動
+      html5QrcodeScanner.start(
+        { facingMode: "environment" },
+        { fps: 30, qrbox: { width: 260, height: 160 } },
+        (decodedText) => { onSuccess(decodedText); }
+      );
     });
   }
 
