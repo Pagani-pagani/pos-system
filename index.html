@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>CYBER POS 捷徑收銀 terminal</title>
 
-<!-- 極速相機條碼辨識引擎 -->
+<!-- 極速高清相機條碼辨識引擎 -->
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
 <style>
@@ -393,7 +393,7 @@
       <div class="card-body">
         <div class="prompt-text">目前代碼 [${userCode}] 共 ${Object.keys(posDatabase).length} 項商品：</div>
         <div class="button-group">
-          <button class="ios-btn" onclick="startScanForNewItem()">極速鏡頭掃描新增</button>
+          <button class="ios-btn" onclick="startScanForNewItem()">高清鏡頭掃描新增</button>
           <button class="ios-btn" onclick="showModifyList()">修改 / 刪除已有商品</button>
           <button class="ios-btn destructive" onclick="showMainMenu()">回主選單</button>
         </div>
@@ -403,9 +403,9 @@
 
   function startScanForNewItem() {
     document.getElementById('shortcutCard').innerHTML = `
-      ${renderHeader("極速掃描中")}
+      ${renderHeader("高清自動對焦掃描")}
       <div class="card-body">
-        <div class="prompt-text">對準條碼（硬體加速加速掃描）：</div>
+        <div class="prompt-text">對準條碼（1080p 超高清模式）：</div>
         <div id="reader"></div>
         <input type="number" id="manualBarcode" class="ios-input" placeholder="或手動輸入條碼" style="margin-top:6px;" />
         <div class="button-group">
@@ -529,7 +529,7 @@
     document.getElementById('shortcutCard').innerHTML = `
       ${renderHeader("刷卡收銀模式")}
       <div class="card-body">
-        <div class="prompt-text">請將條碼對準鏡頭（超高幀率採樣）：</div>
+        <div class="prompt-text">請將條碼對準鏡頭：</div>
         <div id="reader"></div>
         <input type="number" id="manualScan" class="ios-input" placeholder="測試：手動輸入條碼" style="margin-top:6px;" />
         <div class="button-group">
@@ -640,31 +640,30 @@
     }, 25);
   }
 
-// ⚡ 超清晰 / 遠距離極速鏡頭初始化
+  // 超高清 1080p / 遠距離極速鏡頭初始化
   function initHighSpeedCamera(onSuccess) {
     html5QrcodeScanner = new Html5Qrcode("reader");
     
-    // 強制請求 iPhone 相機使用 1080p (1920x1080) 高解析度與預設對焦模式
+    // 強制請求 iPhone 相機使用 1080p (1920x1080) 高解析度與預設自動對焦
     const cameraConstraints = {
       facingMode: "environment",
       width: { min: 1280, ideal: 1920, max: 2560 },
       height: { min: 720, ideal: 1080, max: 1440 },
-      focusMode: "continuous" // 啟用連續自動對焦
+      focusMode: "continuous"
     };
 
     const config = { 
-      fps: 30, //維持 30 FPS 高幀率
+      fps: 30, // 30 FPS 高幀率
       qrbox: function(viewfinderWidth, viewfinderHeight) {
-        // 動態放大條碼掃描框，讓距離拉遠時依然能輕鬆框住條碼
         let minEdgePercentage = 0.8; 
         let minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
         let qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
         return {
           width: qrboxSize,
-          height: Math.floor(qrboxSize * 0.6) // 適合長條形商品條碼的黃金比例
+          height: Math.floor(qrboxSize * 0.6) // 專為長條形條碼設計的掃描框比例
         };
       },
-      experimentalFeatures: { willReadFrequently: true } // 啟用畫布圖像快速讀取
+      experimentalFeatures: { willReadFrequently: true }
     };
     
     html5QrcodeScanner.start(
@@ -673,7 +672,7 @@
       (decodedText) => { onSuccess(decodedText); },
       () => {}
     ).catch(err => {
-      // 萬一手機相機不支援高解析度請求，自動降級為標準相機啟動
+      // 備用機制：降級為標準解析度
       html5QrcodeScanner.start(
         { facingMode: "environment" },
         { fps: 30, qrbox: { width: 260, height: 160 } },
